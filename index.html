@@ -1,0 +1,192 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Kitchen Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f5f0;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      background: #d35400;
+      color: white;
+      width: 100%;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      margin: 20px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      width: 90%;
+      max-width: 600px;
+    }
+
+    input, textarea, select, button {
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      background: #27ae60;
+      color: white;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #219150;
+    }
+
+    .recipe {
+      background: #f1f1f1;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      transition: 0.3s;
+    }
+
+    .recipe:hover {
+      transform: scale(1.02);
+      background: #fff8f0;
+    }
+
+    .deleteBtn {
+      background: #e74c3c;
+      margin-top: 8px;
+      width: auto;
+      padding: 6px 12px;
+      border-radius: 6px;
+      display: inline-block;
+      font-size: 13px;
+    }
+
+    .deleteBtn:hover {
+      background: #c0392b;
+    }
+
+    .filter {
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍳 Virtual Kitchen Assistant</h1>
+    <p>Add and organize your favorite recipes by category!</p>
+  </header>
+
+  <div class="container">
+    <h2>Add a Recipe</h2>
+    <input type="text" id="recipeName" placeholder="Recipe Name" />
+    <textarea id="recipeIngredients" rows="3" placeholder="Ingredients"></textarea>
+    <textarea id="recipeSteps" rows="4" placeholder="Steps to Prepare"></textarea>
+    <select id="recipeCategory">
+      <option value="">-- Select Category --</option>
+      <option value="Saviours">🥗 Saviours</option>
+      <option value="Juice">🥤 Juice</option>
+      <option value="Cake">🍰 Cake</option>
+      <option value="Food">🍚 Food</option>
+      <option value="Deserts">🏜️ Deserts</option>
+      <option value="Chicken">🍗 Chicken</option>
+      <option value="Mutton">🍖 Mutton</option>
+    </select>
+    <button onclick="addRecipe()">➕ Add Recipe</button>
+  </div>
+
+  <div class="container">
+    <h2>📖 Your Recipes</h2>
+    <select id="filterCategory" class="filter" onchange="filterRecipes()">
+      <option value="All">-- Show All --</option>
+      <option value="Saviours">🥗 Saviours</option>
+      <option value="Juice">🥤 Juice</option>
+      <option value="Cake">🍰 Cake</option>
+      <option value="Food">🍚 Food</option>
+      <option value="Deserts">🏜️ Deserts</option>
+      <option value="Chicken">🍗 Chicken</option>
+      <option value="Mutton">🍖 Mutton</option>
+    </select>
+    <div id="recipeList"></div>
+  </div>
+
+  <script>
+    function saveRecipes() {
+      const recipes = document.getElementById("recipeList").innerHTML;
+      localStorage.setItem("recipes", recipes);
+    }
+
+    function loadRecipes() {
+      const saved = localStorage.getItem("recipes");
+      if (saved) {
+        document.getElementById("recipeList").innerHTML = saved;
+      }
+    }
+
+    function addRecipe() {
+      const name = document.getElementById("recipeName").value;
+      const ingredients = document.getElementById("recipeIngredients").value;
+      const steps = document.getElementById("recipeSteps").value;
+      const category = document.getElementById("recipeCategory").value;
+
+      if (!name || !ingredients || !steps || !category) {
+        alert("Please fill out all fields and select a category!");
+        return;
+      }
+
+      const recipeDiv = document.createElement("div");
+      recipeDiv.classList.add("recipe");
+      recipeDiv.setAttribute("data-category", category);
+      recipeDiv.innerHTML = `
+        <h3>${name} <small>(${category})</small></h3>
+        <p><b>Ingredients:</b> ${ingredients}</p>
+        <p><b>Steps:</b> ${steps}</p>
+        <button class="deleteBtn" onclick="this.parentElement.remove(); saveRecipes();">❌ Delete</button>
+      `;
+
+      document.getElementById("recipeList").appendChild(recipeDiv);
+
+      document.getElementById("recipeName").value = "";
+      document.getElementById("recipeIngredients").value = "";
+      document.getElementById("recipeSteps").value = "";
+      document.getElementById("recipeCategory").value = "";
+
+      saveRecipes();
+    }
+
+    function filterRecipes() {
+      const filter = document.getElementById("filterCategory").value;
+      const recipes = document.getElementsByClassName("recipe");
+
+      for (let recipe of recipes) {
+        if (filter === "All" || recipe.getAttribute("data-category") === filter) {
+          recipe.style.display = "";
+        } else {
+          recipe.style.display = "none";
+        }
+      }
+    }
+
+    window.onload = () => {
+      loadRecipes();
+      filterRecipes();
+    };
+  </script>
+</body>
+</html>
